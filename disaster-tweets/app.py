@@ -1,16 +1,3 @@
-"""
-STEP 2 - The app (GUI)
-----------------------
-Run:   streamlit run app.py
-(run train_models.py first, the app uses the saved models)
-
-4 pages:
-  1. Check a tweet      -> prediction + confidence + the words that decided
-  2. Model comparison   -> results of the 4 algorithms
-  3. Live alert feed    -> tweets arrive one by one, alert on disasters
-  4. Check a file       -> upload a CSV of tweets, predict all of them
-"""
-
 import time
 import pandas as pd
 import joblib
@@ -19,11 +6,7 @@ import streamlit as st
 from text_cleaning import clean_text
 
 st.set_page_config(page_title="Disaster Alert", page_icon="🚨", layout="centered")
-
-
-# ---------------------------------------------------------------
-# Load the saved models (only once, thanks to the cache)
-# ---------------------------------------------------------------
+# Load the saved models 
 @st.cache_resource
 def load_models():
     vectorizer = joblib.load("models/vectorizer.pkl")
@@ -43,11 +26,6 @@ def predict(text, model_name):
 
 
 def highlight_words(text):
-    """
-    Colors each word using the weights of the Logistic Regression:
-    positive weight -> pushes towards 'disaster' (red)
-    negative weight -> pushes towards 'not disaster' (green)
-    """
     weights = dict(zip(vectorizer.get_feature_names_out(),
                        models["Logistic Regression"].coef_[0]))
     html = []
@@ -60,11 +38,7 @@ def highlight_words(text):
         else:
             html.append(word)
     return " ".join(html)
-
-
-# ---------------------------------------------------------------
-# Sidebar: menu
-# ---------------------------------------------------------------
+# menu
 st.sidebar.title("🚨 Disaster Alert")
 page = st.sidebar.radio("Menu", ["🔍 Check a tweet", "📊 Model comparison",
                                  "📡 Live alert feed", "📁 Check a file"])
@@ -72,10 +46,7 @@ model_name = st.sidebar.selectbox("Algorithm", list(models.keys()),
                                   index=list(models.keys()).index(best_name))
 st.sidebar.caption(f"Best model on the test set: **{best_name}**")
 
-
-# ---------------------------------------------------------------
 # Page 1: check one tweet
-# ---------------------------------------------------------------
 if page == "🔍 Check a tweet":
     st.title("🔍 Is this tweet about a real disaster?")
     tweet = st.text_area("Type or paste a tweet:",
@@ -103,10 +74,7 @@ if page == "🔍 Check a tweet":
                          "Disaster probability": f"{p:.0%}"})
         st.table(pd.DataFrame(rows))
 
-
-# ---------------------------------------------------------------
 # Page 2: comparison of the 4 algorithms
-# ---------------------------------------------------------------
 elif page == "📊 Model comparison":
     st.title("📊 Comparison of the 4 algorithms")
     st.dataframe(results, hide_index=True, width="stretch")
@@ -119,10 +87,7 @@ elif page == "📊 Model comparison":
 - **F1**: balance between precision and recall (used to pick the best model).
 """)
 
-
-# ---------------------------------------------------------------
 # Page 3: live alert feed (simulation with unseen test tweets)
-# ---------------------------------------------------------------
 elif page == "📡 Live alert feed":
     st.title("📡 Live alert feed")
     st.write("Tweets arrive one by one, like on a real monitoring screen. "
@@ -147,10 +112,7 @@ elif page == "📡 Live alert feed":
             time.sleep(speed)
         st.success(f"Monitoring finished: {correct}/{n} correct predictions.")
 
-
-# ---------------------------------------------------------------
 # Page 4: predict a whole file
-# ---------------------------------------------------------------
 elif page == "📁 Check a file":
     st.title("📁 Check many tweets at once")
     st.write("Upload a CSV file with a column named **text** (for example Kaggle's test.csv).")
